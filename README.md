@@ -45,26 +45,29 @@ This project simulates a vehicle data pipeline that:
 
 ## 📊 Data Points (VSS Signals)
 
-| Signal | Description | Unit |
-|--------|-------------|------|
-| speed | Current vehicle speed | km/h |
-| soc | State of Charge | % |
-| current_consumption | Energy consumption | kWh/100km |
-| battery_capacity | Total battery capacity | kWh |
-| estimated_range | Remaining range | km |
-| gps_latitude/longitude | Current position | degrees |
-| destination_latitude/longitude | Destination position | degrees |
-| distance_to_destination | Distance remaining | km |
-| ambient_temperature | Outside temperature | °C |
-| battery_temperature | Battery pack temperature | °C |
-| charging_status | Charging state | enum |
-| odometer | Total distance | km |
-| trip_distance | Trip distance | km |
-| avg_speed | Average speed | km/h |
-| acceleration | Current acceleration | m/s² |
-| brake_status | Brake engaged | boolean |
-| gear | Current gear | P/D/R/N |
-| **estimated_arrival_soc** | **Predicted SoC at destination** | **%** |
+| VSS Signal Path | Description | Unit |
+|-----------------|-------------|------|
+| Vehicle.Speed | Current vehicle speed | km/h |
+| Vehicle.Powertrain.TractionBattery.StateOfCharge.Current | State of Charge | % |
+| Vehicle.Powertrain.TractionBattery.CurrentPower | Current power consumption | kW |
+| Vehicle.Powertrain.TractionBattery.GrossCapacity | Total battery capacity | kWh |
+| Vehicle.Powertrain.TractionBattery.Range | Estimated remaining range | km |
+| Vehicle.CurrentLocation.Latitude | Current GPS latitude | degrees |
+| Vehicle.CurrentLocation.Longitude | Current GPS longitude | degrees |
+| Vehicle.CurrentLocation.DestinationLatitude | Destination latitude | degrees |
+| Vehicle.CurrentLocation.DestinationLongitude | Destination longitude | degrees |
+| Vehicle.CurrentLocation.DistanceToDestination | Distance to destination | km |
+| Vehicle.Exterior.AirTemperature | Ambient air temperature | °C |
+| Vehicle.Powertrain.TractionBattery.Temperature.Average | Battery pack temperature | °C |
+| Vehicle.Powertrain.TractionBattery.Charging.IsChargingCableConnected | Charging cable connected | boolean |
+| Vehicle.Powertrain.TractionBattery.Charging.ChargeCurrentRequest | Charge current request | A |
+| Vehicle.TraveledDistance | Total distance traveled (odometer) | km |
+| Vehicle.TripMeterReading | Current trip distance | km |
+| Vehicle.AverageSpeed | Average trip speed | km/h |
+| Vehicle.Acceleration.Longitudinal | Longitudinal acceleration | m/s² |
+| Vehicle.Chassis.Brake.IsDriverEmergencyBrakingDetected | Emergency braking detected | boolean |
+| Vehicle.Powertrain.Transmission.CurrentGear | Current gear position | integer |
+| **Vehicle.Powertrain.TractionBattery.StateOfCharge.EstimatedArrival** | **Predicted SoC at destination** | **%** |
 
 ## 🚀 Quick Start
 
@@ -152,18 +155,20 @@ http://localhost:9081
 
 Located in `ekuiper/rules/`:
 
-**1. Low SoC Alert** (`low_soc_alert.json`)
-```sql
-SELECT * FROM vehicle_data WHERE estimated_arrival_soc < 20
+WHERE Vehicle_Powertrain_TractionBattery_StateOfCharge_EstimatedArrival < 20
 ```
 
 **2. High Speed Warning** (`high_speed_warning.json`)
 ```sql
 SELECT * FROM vehicle_data 
-WHERE estimated_arrival_soc < 30 AND speed > 100
+WHERE Vehicle_Powertrain_TractionBattery_StateOfCharge_EstimatedArrival < 30 
+  AND Vehicle_Speed > 100
 ```
 
 **3. Range Deficit** (`range_deficit.json`)
+```sql
+SELECT * FROM vehicle_data 
+WHERE Vehicle_Powertrain_TractionBattery_Range < Vehicle_CurrentLocation_DistanceToDjson`)
 ```sql
 SELECT * FROM vehicle_data 
 WHERE estimated_range < distance_to_destination
