@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # eKuiper stream processing engine
+  ekuiper:
+    image: lfedge/ekuiper:2.3.0
+    container_name: ekuiper
+    ports:
+      - "9081:9081"  # REST API and Web Dashboard
+      - "10081:10081"  # HTTP Push data endpoint
+      - "20498:20498"  # RPC
+    environment:
+      KUIPER__BASIC__AUTHENTICATION: "false"
+    volumes:
+      - ./ekuiper/rules:/kuiper/etc/rules
+      - ./ekuiper/schemas:/kuiper/etc/schemas
+    networks:
+      - vss_network
+    restart: unless-stopped
+
+  # eKuiper Manager - Web UI for managing streams and rules
+  ekuiper-manager:
+    image: emqx/ekuiper-manager:1.8
+    container_name: ekuiper-manager
+    ports:
+      - "9082:9082"  # Manager Web UI
+    environment:
+      - DEFAULT_EKUIPER_ENDPOINT=http://ekuiper:9081
+      - DEFAULT_EKUIPER_SERVICE_NAME=local_ekuiper
+    networks:
+      - vss_network
+    depends_on:
+      - ekuiper
+    restart: unless-stopped
+
+  # Event processor - receives events from eKuiper
+  event-processor:
+    build:
+      context: ./event_processor
+      dockerfile: Dockerfile
+    container_name: event-processor
+    ports:
+      - "8000:8000"
+    environment:
+      - SUBSCRIBER_URL=http://subscriber:8001/event
+    networks:
+      - vss_network
+    restart: unless-stopped
+
+  # VSS Data Generator
+  data-generator:
+    build:
+      context: ./data_generator
+      dockerfile: Dockerfile
+    container_name: data-generator
+    environment:
+      - EKUIPER_URL=http://ekuiper:10081/vehicle_data
+    networks:
+      - vss_network
+    depends_on:
+      - ekuiper
+      - event-processor
+    restart: unless-stopped  # Keep running continuously
+
+  # Event Subscriber (Python client)
+  subscriber:
+    build:
+      context: ./subscriber
+      dockerfile: Dockerfile
+    container_name: subscriber
+    ports:
+      - "8001:8001"
+    environment:
+      - EVENT_PROCESSOR_URL=http://event-processor:8000
+    networks:
+      - vss_network
+    depends_on:
+      - event-processor
+    restart: unless-stopped
+
+networks:
+  vss_network:
+    driver: bridge
+
+volumes:
+  ekuiper_data:
+  ekuiper_logs:

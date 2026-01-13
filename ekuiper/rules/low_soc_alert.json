@@ -1,0 +1,15 @@
+{
+  "sql": "SELECT * FROM vehicle_data WHERE estimated_arrival_soc < 20",
+  "actions": [
+    {
+      "rest": {
+        "url": "http://event-processor:8000/charging-event",
+        "method": "POST",
+        "sendSingle": true
+      }
+    },
+    {
+      "log": {}
+    }
+  ]
+}

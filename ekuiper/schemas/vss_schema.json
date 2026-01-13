@@ -1,0 +1,29 @@
+{
+  "vehicle_data": {
+    "type": "object",
+    "properties": {
+      "timestamp": {"type": "string"},
+      "Vehicle.Speed": {"type": "number"},
+      "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current": {"type": "number"},
+      "Vehicle.Powertrain.TractionBattery.CurrentPower": {"type": "number"},
+      "Vehicle.Powertrain.TractionBattery.GrossCapacity": {"type": "number"},
+      "Vehicle.Powertrain.TractionBattery.Range": {"type": "number"},
+      "Vehicle.CurrentLocation.Latitude": {"type": "number"},
+      "Vehicle.CurrentLocation.Longitude": {"type": "number"},
+      "Vehicle.CurrentLocation.DestinationLatitude": {"type": "number"},
+      "Vehicle.CurrentLocation.DestinationLongitude": {"type": "number"},
+      "Vehicle.CurrentLocation.DistanceToDestination": {"type": "number"},
+      "Vehicle.Exterior.AirTemperature": {"type": "number"},
+      "Vehicle.Powertrain.TractionBattery.Temperature.Average": {"type": "number"},
+      "Vehicle.Powertrain.TractionBattery.Charging.IsChargingCableConnected": {"type": "boolean"},
+      "Vehicle.Powertrain.TractionBattery.Charging.ChargeCurrentRequest": {"type": "number"},
+      "Vehicle.TraveledDistance": {"type": "number"},
+      "Vehicle.TripMeterReading": {"type": "number"},
+      "Vehicle.AverageSpeed": {"type": "number"},
+      "Vehicle.Acceleration.Longitudinal": {"type": "number"},
+      "Vehicle.Chassis.Brake.IsDriverEmergencyBrakingDetected": {"type": "boolean"},
+      "Vehicle.Powertrain.Transmission.CurrentGear": {"type": "number"},
+      "Vehicle.Powertrain.TractionBattery.StateOfCharge.EstimatedArrival": {"type": "number"}
+    }
+  }
+}

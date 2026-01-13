@@ -1,0 +1,15 @@
+{
+  "sql": "SELECT current_soc, estimated_arrival_soc, speed, distance_to_destination, estimated_range, soc - estimated_arrival_soc as soc_deficit FROM vehicle_data WHERE estimated_arrival_soc < 30 AND speed > 100",
+  "actions": [
+    {
+      "rest": {
+        "url": "http://event-processor:8000/speed-recommendation",
+        "method": "POST",
+        "sendSingle": true
+      }
+    },
+    {
+      "log": {}
+    }
+  ]
+}

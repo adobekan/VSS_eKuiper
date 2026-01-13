@@ -1,0 +1,15 @@
+{
+  "sql": "SELECT soc, estimated_arrival_soc, distance_to_destination, estimated_range, CASE WHEN estimated_arrival_soc < 10 THEN 'CRITICAL' WHEN estimated_arrival_soc < 20 THEN 'WARNING' ELSE 'INFO' END as urgency_level FROM vehicle_data WHERE estimated_range < distance_to_destination",
+  "actions": [
+    {
+      "rest": {
+        "url": "http://event-processor:8000/range-alert",
+        "method": "POST",
+        "sendSingle": true
+      }
+    },
+    {
+      "log": {}
+    }
+  ]
+}
